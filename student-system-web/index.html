@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中国科学技术大学 - 高级学籍管理系统</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; display: flex; height: 100vh; background-color: #f4f6f9; color: #333; }
+        .sidebar { width: 260px; background-color: #1a252f; color: white; padding: 20px 0; display: flex; flex-direction: column; }
+        .sidebar h2 { text-align: center; margin-bottom: 25px; font-size: 18px; color: #3498db; letter-spacing: 1px; }
+        .nav-item { padding: 15px 25px; cursor: pointer; transition: all 0.2s; font-size: 14px; display: flex; align-items: center; gap: 10px; }
+        .nav-item:hover, .nav-item.active { background-color: #2c3e50; border-left: 5px solid #3498db; color: #3498db; }
+        .main-content { flex: 1; padding: 25px; overflow-y: auto; }
+        .panel { display: none; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .panel.active { display: block; }
+        .panel h3 { margin-bottom: 20px; color: #2c3e50; border-bottom: 2px solid #edf2f7; padding-bottom: 10px; font-size: 18px; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group label { font-size: 12px; color: #718096; font-weight: bold; }
+        .form-group input, .form-group select { padding: 8px 12px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 14px; outline: none; }
+        button { padding: 10px 20px; background-color: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; transition: background 0.2s; }
+        .btn-refresh { background-color: #2ecc71; margin-bottom: 15px; }
+        .btn-danger { background-color: #e74c3c; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+        th { background-color: #f7fafc; color: #4a5568; font-weight: 600; }
+        .profile-container { display: flex; gap: 25px; margin-top: 20px; }
+        .profile-left { flex: 4; }
+        .profile-right { flex: 3; background: #f8fafc; padding: 20px; border-radius: 6px; border: 1px solid #e2e8f0; display: none; }
+        .avatar-box { text-align: center; margin-bottom: 20px; }
+        .avatar-img { width: 90px; height: 120px; border: 2px solid #cbd5e0; border-radius: 4px; object-fit: cover; background-color: #edf2f7; display: block; margin: 0 auto 10px; }
+        .sub-tabs { display: flex; gap: 5px; margin-bottom: 15px; border-bottom: 1px solid #cbd5e0; }
+        .sub-tab { padding: 8px 15px; cursor: pointer; font-size: 13px; color: #4a5568; border-radius: 4px 4px 0 0; }
+        .sub-tab.active { background: #3498db; color: white; font-weight: bold; }
+        .sub-content { display: none; }
+        .sub-content.active { display: block; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>USTC 学籍管理系统</h2>
+        <div class="nav-item active" onclick="switchPanel('studentPanel', this)">🎓 学生档案管理</div>
+        <div class="nav-item" onclick="switchPanel('coursePanel', this)">📚 课程信息管理</div>
+        <div class="nav-item" onclick="switchPanel('gradePanel', this)">📝 选课与成绩管理</div>
+        <div class="nav-item" onclick="switchPanel('reportPanel', this)">📊 教务数据大屏</div>
+    </div>
+
+    <div class="main-content">
+        <div id="studentPanel" class="panel active">
+            <h3>新建/修改学生学籍档案</h3>
+            <div class="form-grid">
+                <div class="form-group"><label>学号 *</label><input type="text" id="sId"></div>
+                <div class="form-group"><label>姓名 *</label><input type="text" id="sName"></div>
+                <div class="form-group"><label>性别</label><select id="sGender"><option value="男">男</option><option value="女">女</option></select></div>
+                
+                <div class="form-group"><label>归属学院 *</label><select id="sCollege" onchange="cascadeMajors('sCollege', 'sMajor')"></select></div>
+                <div class="form-group"><label>归属专业 *</label><select id="sMajor"><option value="">--请先选择学院--</option></select></div>
+                <div class="form-group"><label>班级</label><input type="text" id="sClassName" placeholder="如: 软工1班"></div>
+
+                <div class="form-group"><label>政治面貌</label><select id="sPoliticalStatus"><option value="共青团员">共青团员</option><option value="中共党员">中共党员</option><option value="群众">群众</option></select></div>
+                <div class="form-group"><label>出生日期</label><input type="date" id="sBirthDate"></div>
+                <div class="form-group"><label>籍贯</label><input type="text" id="sNativePlace"></div>
+                <div class="form-group"><label>民族</label><input type="text" id="sEthnicity"></div>
+                <div class="form-group"><label>身份证号</label><input type="text" id="sIdCard"></div>
+                <div class="form-group"><label>联系电话</label><input type="text" id="sPhone"></div>
+            </div>
+            <button onclick="saveStudent()">保存学生档案</button>
+
+            <div class="profile-container">
+                <div class="profile-left">
+                    <h3 style="margin-top: 20px;">全校学生花名册</h3>
+                    <button class="btn-refresh" onclick="loadStudents()">刷新花名册</button>
+                    <table>
+                        <thead><tr><th>学号</th><th>照片</th><th>姓名</th><th>学院/专业/班级</th><th>操作</th></tr></thead>
+                        <tbody id="studentTableBody"></tbody>
+                    </table>
+                </div>
+                
+                <div class="profile-right" id="detailBag">
+                    <h3 id="bagTitle" style="font-size: 16px; color:#2c3e50;">学生详细电子档案</h3>
+                    <div class="avatar-box">
+                        <img id="bagImg" class="avatar-img" src="" alt="">
+                        <input type="file" id="bagFile" accept="image/*" style="font-size: 11px; width: 100%; margin-bottom: 5px;">
+                        <button style="font-size: 11px; padding: 4px 10px; background:#1abc9c;" onclick="uploadBagAvatar()">上传照片</button>
+                    </div>
+                    <div class="sub-tabs">
+                        <div class="sub-tab active" id="tabInfoBtn" onclick="switchSubTab('info')">基本信息</div>
+                        <div class="sub-tab" id="tabRewardBtn" onclick="switchSubTab('reward')">奖惩历史</div>
+                        <div class="sub-tab" id="tabTransferBtn" onclick="switchSubTab('transfer')">学籍异动</div>
+                    </div>
+                    <div class="sub-content active" id="subContentInfo" style="font-size: 13px; line-height: 1.8;"></div>
+                    <div class="sub-content" id="subContentReward">
+                        <div style="background:#edf2f7; padding:10px; border-radius:4px; margin-bottom:10px; font-size:12px;">
+                            <input type="text" id="rType" placeholder="奖惩类型" style="width:100%; margin-bottom:5px; padding:4px;">
+                            <input type="text" id="rDesc" placeholder="具体描述" style="width:100%; margin-bottom:5px; padding:4px;">
+                            <input type="date" id="rDate" style="width:100%; margin-bottom:5px; padding:4px;">
+                            <button style="font-size:11px; padding:4px 8px;" onclick="addRewardRecord()">添加记录</button>
+                        </div>
+                        <table style="font-size: 11px;"><thead><tr><th>日期</th><th>类型</th><th>说明</th></tr></thead><tbody id="rewardTableBody"></tbody></table>
+                    </div>
+                    
+                    <div class="sub-content" id="subContentTransfer">
+                        <div style="background:#edf2f7; padding:10px; border-radius:4px; margin-bottom:10px; font-size:12px;">
+                            <select id="tNewCollege" onchange="cascadeMajors('tNewCollege', 'tNewMajor')" style="width:100%; margin-bottom:5px; padding:4px;"></select>
+                            <select id="tNewMajor" style="width:100%; margin-bottom:5px; padding:4px;"><option value="">--请先选择学院--</option></select>
+                            <input type="text" id="tNewClass" placeholder="分配新班级 (如: 软工1班)" style="width:100%; margin-bottom:5px; padding:4px;">
+                            <input type="date" id="tDate" style="width:100%; margin-bottom:5px; padding:4px;">
+                            <button style="font-size:11px; padding:4px 8px; background:#9b59b6;" onclick="addTransferRecord()">办理异动并修改档案</button>
+                        </div>
+                        <table style="font-size: 11px;"><thead><tr><th>办理日期</th><th>异动轨迹</th><th>状态</th></tr></thead><tbody id="transferTableBody"></tbody></table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="coursePanel" class="panel">
+            <h3>开设全功能新课程</h3>
+            <div class="form-grid">
+                <div class="form-group"><label>课程号 *</label><input type="text" id="cId"></div>
+                <div class="form-group"><label>课程名称 *</label><input type="text" id="cName"></div>
+                
+                <div class="form-group"><label>开课学院 *</label><select id="cCollege" onchange="cascadeMajors('cCollege', 'cMajor')"></select></div>
+                <div class="form-group"><label>开课专业 *</label><select id="cMajor"><option value="">--请先选择学院--</option></select></div>
+
+                <div class="form-group"><label>学分</label><input type="number" step="0.5" id="cCredits"></div>
+                <div class="form-group"><label>开课学期</label><select id="cSemester"><option value="第一学期">第一学期</option><option value="第二学期">第二学期</option></select></div>
+            </div>
+            <button onclick="saveCourse()">保存课程信息</button>
+
+            <h3 style="margin-top: 40px;">全校课程计划表</h3>
+            <button class="btn-refresh" onclick="loadCourses()">刷新课程表</button>
+            <table>
+                <thead><tr><th>课程号</th><th>课程名称</th><th>开设专业/学院</th><th>学分</th><th>学期</th></tr></thead>
+                <tbody id="courseTableBody"></tbody>
+            </table>
+        </div>
+
+        <div id="gradePanel" class="panel">
+            <h3>学生选课 / 成绩登分</h3>
+            <div class="form-group"><input type="text" id="gStudentId" placeholder="学号 (必须是已注册的学生)"></div>
+            <div class="form-group"><input type="text" id="gCourseId" placeholder="课程号 (必须是已开设的课程)"></div>
+            <div class="form-group"><input type="number" id="gScore" placeholder="成绩 (0-100，可选填)"></div>
+            <button onclick="saveGrade()">提交成绩单</button>
+
+            <h3 style="margin-top: 40px;">学生个人成绩查询</h3>
+            <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                <input type="text" id="searchStudentId" placeholder="输入学号查询该生所有成绩" style="flex:1; padding:10px; border:1px solid #ddd;">
+                <button onclick="searchGrades()">查询</button>
+            </div>
+            <table><thead><tr><th>学号</th><th>课程号</th><th>成绩</th></tr></thead><tbody id="gradeTableBody"></tbody></table>
+        </div>
+
+        <div id="reportPanel" class="panel">
+            <h3>单科成绩统计报表 (调用存储过程)</h3>
+            <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                <input type="text" id="reportCourseId" placeholder="输入课程号 (如: C01)" style="flex:1; padding:10px; border:1px solid #ddd; border-radius:4px;">
+                <button onclick="loadCourseReport()">生成教务报表</button>
+            </div>
+            <table><thead><tr><th>课程名称</th><th>选课人数</th><th>平均分</th><th>最高分</th><th>及格率</th></tr></thead><tbody id="reportTableBody"></tbody></table>
+            <h3 style="margin-top: 50px;">学分绩点速查 (调用自定义函数)</h3>
+            <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                <input type="text" id="creditStudentId" placeholder="输入学号 (如: S01)" style="flex:1; padding:10px; border:1px solid #ddd; border-radius:4px;">
+                <button style="background-color: #9b59b6;" onclick="loadStudentCredits()">查询已获总学分</button>
+            </div>
+            <div id="creditResult" style="font-size: 18px; font-weight: bold; color: #2c3e50;"></div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

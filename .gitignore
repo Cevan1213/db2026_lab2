@@ -1,0 +1,11 @@
+# 忽略 Java 编译产物
+target/
+*.class
+
+# 忽略本地上传的图片
+uploads/
+
+# 忽略编辑器配置
+.vscode/
+.idea/
+*.iml
